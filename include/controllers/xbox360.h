@@ -11,6 +11,9 @@
 #define XBOX_VID           0x045E
 #define XBOX360_PID        0x028E
 
+#define NACON_VID          0x3285
+#define NACON_GC100_PID    0x0607
+
 /* Input message: type 0x00, length 0x14 */
 #define X360_MSG_INPUT     0x00
 #define X360_INPUT_LEN     0x14
