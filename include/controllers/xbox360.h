@@ -36,5 +36,6 @@
 #define X360_Y             0x8000
 
 const ControllerDriver *xbox360_get_driver(void);
+const ControllerDriver *nacon_gc100_get_driver(void);
 
 #endif /* XBOX360_H */
