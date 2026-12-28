@@ -45,4 +45,5 @@ void controller_drivers_init(void)
     driver_count = 0;
     controller_driver_register(switch_pro_get_driver());
     controller_driver_register(xbox360_get_driver());
+    controller_driver_register(nacon_gc100_get_driver());
 }
