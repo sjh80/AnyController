@@ -1,3 +1,4 @@
+
 name: Build
 
 on:
@@ -6,37 +7,53 @@ on:
   pull_request:
   workflow_dispatch:
 
-env:
-  # Pinned to the SDK version the payload is tested with.
-  SDK_VERSION: v0.45
-
 jobs:
   build:
     name: Build payload
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Install toolchain
         run: |
           sudo apt-get update -qq
-          # llvm provides llvm-config, which the SDK's clang wrapper needs.
           sudo apt-get install -y --no-install-recommends \
-            clang lld llvm make unzip curl
+            clang-18 lld-18 llvm-18 llvm-18-dev \
+            make wget unzip
 
-      - name: Install PS5 payload SDK
+      - name: Install PS5 Payload SDK
         run: |
-          curl -fsSL -o sdk.zip \
-            "https://github.com/ps5-payload-dev/sdk/releases/download/${SDK_VERSION}/ps5-payload-sdk.zip"
-          sudo unzip -q -o -d /opt sdk.zip
-          sudo chmod -R +x /opt/ps5-payload-sdk/bin
+          wget -q -O /tmp/sdk.zip \
+            https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
+          sudo unzip -q -o -d /opt /tmp/sdk.zip
 
-      # -Wall -Wextra -Werror: any warning fails the build.
-      - name: Build
+      - name: Build firmware-compatible CRT
         run: |
-          export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+          SDK_CRT_REV=dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0
+
+          wget -q -O /tmp/sdk-crt.tar.gz \
+            "https://github.com/ps5-payload-dev/sdk/archive/${SDK_CRT_REV}.tar.gz"
+
+          tar -xzf /tmp/sdk-crt.tar.gz -C /tmp \
+            "sdk-${SDK_CRT_REV}/Makefile.inc" \
+            "sdk-${SDK_CRT_REV}/crt"
+
+          make -C "/tmp/sdk-${SDK_CRT_REV}/crt" \
+            LLVM_CONFIG=/usr/bin/llvm-config-18
+
+          sudo make -C "/tmp/sdk-${SDK_CRT_REV}/crt" install \
+            DESTDIR=/opt/ps5-payload-sdk \
+            LLVM_CONFIG=/usr/bin/llvm-config-18
+
+      - name: Build AnyController
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+          LLVM_CONFIG: /usr/bin/llvm-config-18
+        run: |
           make
           file anycontroller.elf
+          readelf -s anycontroller.elf | grep __kernel_init
 
       - uses: actions/upload-artifact@v4
         with:
