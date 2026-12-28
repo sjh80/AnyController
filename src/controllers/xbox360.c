@@ -104,3 +104,22 @@ const ControllerDriver *xbox360_get_driver(void)
 {
     return &xbox360_driver;
 }
+
+/* Nacon GC-100 — provisional Xbox 360-compatible driver */
+
+static const ControllerDriver nacon_gc100_driver = {
+    .name         = "Nacon GC-100",
+    .type         = CTRL_TYPE_XBOX_360,
+    .vendor_id    = NACON_VID,
+    .product_id   = NACON_GC100_PID,
+    .init         = xbox360_init,
+    .setup        = xbox360_setup,
+    .parse_input  = xbox360_parse_input,
+    .build_output = xbox360_build_output,
+    .cleanup      = xbox360_cleanup,
+};
+
+const ControllerDriver *nacon_gc100_get_driver(void)
+{
+    return &nacon_gc100_driver;
+}
